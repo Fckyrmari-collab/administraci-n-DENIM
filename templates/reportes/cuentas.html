@@ -1,0 +1,30 @@
+{% extends "reportes/base.html" %}
+{% load dinero %}
+{% block reporte %}
+<div class="tarjetas">
+  <div class="tarjeta">Le debemos a proveedores<b>{{ total_debemos|pesos }}</b></div>
+  <div class="tarjeta">Nos deben las marcas<b>{{ total_nos_deben|pesos }}</b></div>
+</div>
+
+<h2>Proveedores (tela, insumos, tintorerías)</h2>
+<div class="module"><table>
+  <thead><tr><th>Proveedor</th><th>Tipo</th><th class="num">Compras / servicios</th><th class="num">Pagado</th><th class="num">Saldo pendiente</th></tr></thead>
+  <tbody>
+  {% for f in proveedores %}
+    <tr><td>{{ f.p.nombre }}</td><td>{{ f.p.get_tipo_display }}</td><td class="num">{{ f.deuda|pesos }}</td>
+      <td class="num">{{ f.pagado|pesos }}</td><td class="num {% if f.saldo > 0 %}positivo{% endif %}">{{ f.saldo|pesos }}</td></tr>
+  {% empty %}<tr><td colspan="5">No hay proveedores.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Marcas</h2>
+<div class="module"><table>
+  <thead><tr><th>Marca</th><th class="num">Valor entregado</th><th class="num">Cobro por faltantes</th><th class="num">Pagado</th><th class="num">Saldo por cobrar</th></tr></thead>
+  <tbody>
+  {% for f in marcas %}
+    <tr><td>{{ f.m.nombre }}</td><td class="num">{{ f.a_cobrar|pesos }}</td><td class="num">{{ f.faltantes|pesos }}</td>
+      <td class="num">{{ f.pagado|pesos }}</td><td class="num {% if f.saldo > 0 %}positivo{% endif %}">{{ f.saldo|pesos }}</td></tr>
+  {% empty %}<tr><td colspan="5">No hay marcas.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

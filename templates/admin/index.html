@@ -1,0 +1,13 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div class="module" style="margin-bottom:20px">
+  <table style="width:100%">
+    <caption>Reportes</caption>
+    <tr><th><a href="{% url 'responsable' %}">¿De quién es este pantalón? (arreglos)</a></th></tr>
+    <tr><th><a href="{% url 'liquidacion' %}">Liquidación quincenal de operarios</a></th></tr>
+    <tr><th><a href="{% url 'estado_cortes' %}">Estado de los cortes</a></th></tr>
+    <tr><th><a href="{% url 'cuentas' %}">Cuentas: lo que debemos y lo que nos deben</a></th></tr>
+  </table>
+</div>
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "reportes/base.html" %}
+{% load dinero %}
+{% block reporte %}
+<form class="filtros" method="get">
+  <label>Año <input type="number" name="anio" value="{{ anio|stringformat:"d" }}" style="width:80px"></label>
+  <label>Mes
+    <select name="mes">{% for n, nombre in meses %}<option value="{{ n }}" {% if n == mes %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select>
+  </label>
+  <label>Quincena
+    <select name="q">
+      <option value="1" {% if q == 1 %}selected{% endif %}>1ª (1 al 15)</option>
+      <option value="2" {% if q == 2 %}selected{% endif %}>2ª (16 a fin de mes)</option>
+    </select>
+  </label>
+  <button type="submit" class="button">Ver</button>
+  <a class="button" href="?anio={{ anio }}&mes={{ mes }}&q={{ q }}&formato=csv">Descargar para Excel</a>
+</form>
+<p class="ayuda">Del {{ inicio|date:"d/m/Y" }} al {{ fin|date:"d/m/Y" }}. Neto = producido − descuento de arreglos − anticipos. Saldo = neto − lo ya pagado.</p>
+
+<div class="module">
+<table>
+  <thead><tr>
+    <th>Operario</th><th class="num">Prendas</th><th class="num">Producido</th>
+    <th class="num">Desc. arreglos</th><th class="num">Anticipos</th><th class="num">Neto</th>
+    <th class="num">Pagado</th><th class="num">Saldo por pagar</th>
+  </tr></thead>
+  <tbody>
+  {% for f in filas %}
+    <tr>
+      <td><a href="{% url 'liquidacion_operario' f.operario.pk %}?anio={{ anio }}&mes={{ mes }}&q={{ q }}">{{ f.operario.nombre }}</a></td>
+      <td class="num">{{ f.prendas }}</td>
+      <td class="num">{{ f.producido|pesos }}</td>
+      <td class="num">{{ f.descuentos|pesos }}</td>
+      <td class="num">{{ f.anticipos|pesos }}</td>
+      <td class="num">{{ f.neto|pesos }}</td>
+      <td class="num">{{ f.pagado|pesos }}</td>
+      <td class="num {% if f.saldo > 0 %}positivo{% endif %}">{{ f.saldo|pesos }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="8">No hay producción registrada en esta quincena.</td></tr>
+  {% endfor %}
+  {% if filas %}
+    <tr class="total">
+      <td>Total</td><td class="num">{{ totales.prendas }}</td><td class="num">{{ totales.producido|pesos }}</td>
+      <td class="num">{{ totales.descuentos|pesos }}</td><td class="num">{{ totales.anticipos|pesos }}</td>
+      <td class="num">{{ totales.neto|pesos }}</td><td class="num">{{ totales.pagado|pesos }}</td>
+      <td class="num">{{ totales.saldo|pesos }}</td>
+    </tr>
+  {% endif %}
+  </tbody>
+</table>
+</div>
+<p class="ayuda">Esto es la liquidación de producción a destajo. La nómina legal (seguridad social, prestaciones, nómina electrónica DIAN) la hace el contador con este reporte.</p>
+{% endblock %}

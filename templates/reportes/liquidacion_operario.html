@@ -1,0 +1,47 @@
+{% extends "reportes/base.html" %}
+{% load dinero %}
+{% block reporte %}
+<p><a href="{% url 'liquidacion' %}?anio={{ anio }}&mes={{ mes }}&q={{ q }}">← Volver a la liquidación</a></p>
+<p class="ayuda">Del {{ d.inicio|date:"d/m/Y" }} al {{ d.fin|date:"d/m/Y" }}</p>
+
+<div class="tarjetas">
+  <div class="tarjeta">Producido<b>{{ d.producido|pesos }}</b></div>
+  <div class="tarjeta">Desc. arreglos<b>{{ d.descuentos|pesos }}</b></div>
+  <div class="tarjeta">Anticipos<b>{{ d.anticipos|pesos }}</b></div>
+  <div class="tarjeta">Pagado<b>{{ d.pagado|pesos }}</b></div>
+  <div class="tarjeta">Saldo por pagar<b>{{ d.saldo|pesos }}</b></div>
+</div>
+
+<h2>Producción</h2>
+<div class="module"><table>
+  <thead><tr><th>Fecha</th><th>Corte</th><th>Ref.</th><th>Talla</th><th>Operación</th><th class="num">Cant.</th><th class="num">Tarifa</th><th class="num">Valor</th></tr></thead>
+  <tbody>
+  {% for r in d.registros %}
+    <tr><td>{{ r.fecha|date:"d/m/Y" }}</td><td>{{ r.corte_talla.corte.numero }}</td><td>{{ r.corte_talla.corte.referencia.codigo }}</td>
+      <td>{{ r.corte_talla.talla }}</td><td>{{ r.operacion.nombre }}</td><td class="num">{{ r.cantidad }}</td>
+      <td class="num">{{ r.tarifa_aplicada|pesos }}</td><td class="num">{{ r.valor|pesos }}</td></tr>
+  {% empty %}<tr><td colspan="8">Sin producción.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Arreglos</h2>
+<div class="module"><table>
+  <thead><tr><th>Fecha</th><th>Corte / talla</th><th class="num">Le llegaron</th><th class="num">Descontados</th><th class="num">Descuento</th></tr></thead>
+  <tbody>
+  {% for a in d.arreglos %}
+    <tr><td>{{ a.fecha|date:"d/m/Y" }}</td><td>{{ a.corte_talla }}</td><td class="num">{{ a.cantidad }}</td>
+      <td class="num">{{ a.cantidad_descontada }}</td><td class="num">{{ a.descuento|pesos }}</td></tr>
+  {% empty %}<tr><td colspan="5">Sin arreglos.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Pagos y anticipos</h2>
+<div class="module"><table>
+  <thead><tr><th>Fecha</th><th>Tipo</th><th class="num">Monto</th><th>Nota</th></tr></thead>
+  <tbody>
+  {% for p in d.pagos %}
+    <tr><td>{{ p.fecha|date:"d/m/Y" }}</td><td>{{ p.get_tipo_display }}</td><td class="num">{{ p.monto|pesos }}</td><td>{{ p.nota }}</td></tr>
+  {% empty %}<tr><td colspan="4">Sin pagos.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

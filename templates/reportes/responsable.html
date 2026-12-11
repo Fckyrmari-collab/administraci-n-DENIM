@@ -1,0 +1,31 @@
+{% extends "reportes/base.html" %}
+{% block reporte %}
+<p class="ayuda">Cuando llegue un arreglo, escriba el número de corte (o la referencia) y la talla que trae marcada el pantalón. Aquí sale quién hizo cada operación.</p>
+<form class="filtros" method="get">
+  <label>No. de corte <input type="text" name="corte" value="{{ corte }}" style="width:100px"></label>
+  <label>o Referencia <input type="text" name="referencia" value="{{ referencia }}" style="width:100px"></label>
+  <label>Talla
+    <select name="talla"><option value="">Todas</option>
+      {% for t in tallas %}<option value="{{ t }}" {% if t == talla %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit" class="button">Buscar</button>
+</form>
+
+{% if registros is not None %}
+<div class="module"><table>
+  <thead><tr><th>Corte</th><th>Referencia</th><th>Marca</th><th>Talla</th><th>Operación</th><th>Operaria(o)</th><th>Máquina</th><th class="num">Cant.</th><th>Fecha</th></tr></thead>
+  <tbody>
+  {% for r in registros %}
+    <tr>
+      <td>{{ r.corte_talla.corte.numero }}</td><td>{{ r.corte_talla.corte.referencia.codigo }}</td>
+      <td>{{ r.corte_talla.corte.referencia.marca }}</td><td><b>{{ r.corte_talla.talla }}</b></td>
+      <td>{{ r.operacion.nombre }}</td><td><b>{{ r.operario.nombre }}</b></td>
+      <td>{{ r.maquina|default:"—" }}</td><td class="num">{{ r.cantidad }}</td><td>{{ r.fecha|date:"d/m/Y" }}</td>
+    </tr>
+  {% empty %}<tr><td colspan="9">No se encontró quién hizo ese corte / talla.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+<p><a class="button" href="{% url 'admin:personal_arreglo_add' %}">Registrar un arreglo</a></p>
+{% endif %}
+{% endblock %}

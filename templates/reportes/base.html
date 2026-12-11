@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .reporte table { width: 100%; }
+  .reporte td.num, .reporte th.num { text-align: right; white-space: nowrap; }
+  .reporte tr.total td { font-weight: bold; border-top: 2px solid var(--hairline-color); }
+  .reporte form.filtros { margin: 0 0 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .reporte .positivo { color: #b45309; font-weight: bold; }
+  .reporte .tarjetas { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .reporte .tarjeta { border: 1px solid var(--hairline-color); border-radius: 6px; padding: 12px 16px; min-width: 180px; }
+  .reporte .tarjeta b { display: block; font-size: 1.4em; margin-top: 4px; }
+  .reporte .ayuda { color: var(--body-quiet-color); margin-bottom: 12px; }
+</style>
+{% endblock %}
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Inicio</a> › {{ title }}</div>
+{% endblock %}
+{% block content %}<div class="reporte">{% block reporte %}{% endblock %}</div>{% endblock %}
